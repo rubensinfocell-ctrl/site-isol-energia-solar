@@ -1,0 +1,152 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --color-isol-blue: #0B228F;
+  --color-isol-navy: #07144D;
+  --color-isol-orange: #F5911E;
+  --color-isol-amber: #D97706;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    scroll-padding-top: 84px;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes energy-dash {
+  from {
+    stroke-dashoffset: 32;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.animate-energy-flow {
+  animation: energy-dash 1.1s linear infinite;
+}
+
+.animate-energy-flow-reverse {
+  animation: energy-dash 1.1s linear infinite reverse;
+}
+
+@keyframes hero-kb-1 {
+  0% {
+    transform: scale(1.03) translate3d(0%, 0%, 0);
+  }
+  100% {
+    transform: scale(1.13) translate3d(-2.2%, -1.2%, 0);
+  }
+}
+
+@keyframes hero-kb-2 {
+  0% {
+    transform: scale(1.13) translate3d(-2%, -1%, 0);
+  }
+  100% {
+    transform: scale(1.03) translate3d(1.5%, 0.8%, 0);
+  }
+}
+
+@keyframes hero-kb-3 {
+  0% {
+    transform: scale(1.04) translate3d(1.6%, 0.6%, 0);
+  }
+  100% {
+    transform: scale(1.14) translate3d(-1.8%, -1.4%, 0);
+  }
+}
+
+@keyframes hero-kb-4 {
+  0% {
+    transform: scale(1.12) translate3d(1.4%, -1.2%, 0);
+  }
+  100% {
+    transform: scale(1.03) translate3d(-1.6%, 0.8%, 0);
+  }
+}
+
+@keyframes hero-sun-sweep {
+  0% {
+    transform: translate3d(-18%, -6%, 0) rotate(-12deg);
+    opacity: 0.22;
+  }
+  50% {
+    transform: translate3d(14%, 4%, 0) rotate(-12deg);
+    opacity: 0.36;
+  }
+  100% {
+    transform: translate3d(-18%, -6%, 0) rotate(-12deg);
+    opacity: 0.22;
+  }
+}
+
+@keyframes hero-scene-progress {
+  0% {
+    transform: scaleX(0);
+  }
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+.animate-hero-kb-1 {
+  animation: hero-kb-1 14s ease-out infinite alternate;
+  will-change: transform;
+}
+
+.animate-hero-kb-2 {
+  animation: hero-kb-2 14s ease-out infinite alternate;
+  will-change: transform;
+}
+
+.animate-hero-kb-3 {
+  animation: hero-kb-3 14s ease-out infinite alternate;
+  will-change: transform;
+}
+
+.animate-hero-kb-4 {
+  animation: hero-kb-4 14s ease-out infinite alternate;
+  will-change: transform;
+}
+
+.animate-hero-sun {
+  animation: hero-sun-sweep 11s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.animate-hero-progress {
+  transform-origin: left center;
+  animation: hero-scene-progress 7s linear forwards;
+  will-change: transform;
+}
+
+.hero-motion-paused,
+.hero-motion-paused * {
+  animation-play-state: paused !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-energy-flow,
+  .animate-energy-flow-reverse,
+  .animate-hero-kb-1,
+  .animate-hero-kb-2,
+  .animate-hero-kb-3,
+  .animate-hero-kb-4,
+  .animate-hero-sun,
+  .animate-hero-progress {
+    animation: none;
+  }
+}

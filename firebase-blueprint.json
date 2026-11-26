@@ -1,0 +1,322 @@
+{
+  "entities": {
+    "Installation": {
+      "title": "Installation",
+      "description": "Completed solar installation project published by an iSol administrator.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 140,
+          "description": "Project title shown in portfolio"
+        },
+        "clientName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100,
+          "description": "Client or company display name"
+        },
+        "location": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100,
+          "description": "Neighborhood and city in Ceará"
+        },
+        "category": {
+          "type": "string",
+          "enum": ["Residencial", "Comercial", "Industrial", "Rural"],
+          "description": "Installation segment"
+        },
+        "powerKwp": {
+          "type": "number",
+          "description": "Installed peak capacity in kWp"
+        },
+        "monthlyKwh": {
+          "type": "number",
+          "description": "Estimated monthly generation in kWh"
+        },
+        "monthlySavingsBrl": {
+          "type": "number",
+          "description": "Estimated monthly savings in BRL"
+        },
+        "panelsCount": {
+          "type": "number",
+          "description": "Total solar modules installed"
+        },
+        "roofType": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "Roof or mounting structure type"
+        },
+        "completedDate": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 40,
+          "description": "Month and year of completion"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 1200,
+          "description": "Technical project summary"
+        },
+        "testimonial": {
+          "type": "string",
+          "maxLength": 600,
+          "description": "Optional client quote"
+        },
+        "imageUrl": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300000,
+          "description": "Compressed image data URL or asset path"
+        },
+        "isPublished": {
+          "type": "boolean",
+          "description": "Whether visible to public visitors"
+        },
+        "createdBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Admin UID who created the record"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last update timestamp"
+        }
+      },
+      "required": [
+        "title",
+        "clientName",
+        "location",
+        "category",
+        "powerKwp",
+        "monthlyKwh",
+        "monthlySavingsBrl",
+        "panelsCount",
+        "roofType",
+        "completedDate",
+        "description",
+        "imageUrl",
+        "isPublished",
+        "createdBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SolarVideo": {
+      "title": "SolarVideo",
+      "description": "Educational or interactive video published by an iSol administrator.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 140,
+          "description": "Video title"
+        },
+        "subtitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140,
+          "description": "Short subtitle"
+        },
+        "category": {
+          "type": "string",
+          "enum": ["Residencial", "Comercial", "Educativo"],
+          "description": "Video category"
+        },
+        "durationLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "Display duration or mode label"
+        },
+        "publishedDate": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "Display publication date"
+        },
+        "type": {
+          "type": "string",
+          "enum": ["interactive", "youtube"],
+          "description": "Interactive simulator preset or YouTube embed"
+        },
+        "scenarioMode": {
+          "type": "string",
+          "enum": ["residencial", "comercial", "fatura"],
+          "description": "Target interactive scenario when type is interactive"
+        },
+        "videoUrl": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "YouTube embed URL when type is youtube"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 1000,
+          "description": "Video summary"
+        },
+        "isPublished": {
+          "type": "boolean",
+          "description": "Whether visible to public visitors"
+        },
+        "createdBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Admin UID who created the record"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last update timestamp"
+        }
+      },
+      "required": [
+        "title",
+        "subtitle",
+        "category",
+        "durationLabel",
+        "publishedDate",
+        "type",
+        "description",
+        "isPublished",
+        "createdBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Notice": {
+      "title": "Notice",
+      "description": "Important announcement, promotion, or update published by an iSol administrator.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 140,
+          "description": "Headline of the announcement"
+        },
+        "content": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 1200,
+          "description": "Body details of the important information"
+        },
+        "category": {
+          "type": "string",
+          "enum": ["Aviso", "Promoção", "Financiamento", "Enel Ceará"],
+          "description": "Announcement category"
+        },
+        "active": {
+          "type": "boolean",
+          "description": "Whether the notice is currently displayed to public visitors"
+        },
+        "ctaLabel": {
+          "type": "string",
+          "maxLength": 60,
+          "description": "Optional WhatsApp CTA label"
+        },
+        "ctaWhatsAppText": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Optional WhatsApp prefilled text"
+        },
+        "createdBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Admin UID who created the notice"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last update timestamp"
+        }
+      },
+      "required": [
+        "title",
+        "content",
+        "category",
+        "active",
+        "createdBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized iSol administrator record keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "role": {
+          "type": "string",
+          "enum": ["admin"],
+          "description": "Role identifier"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100,
+          "description": "Administrator display name"
+        },
+        "grantedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Bootstrap admin UID who granted access"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp"
+        }
+      },
+      "required": ["role", "displayName", "grantedBy", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/installations/{installationId}": {
+      "schema": { "$ref": "#/entities/Installation" },
+      "description": "Client solar installations showcased publicly and managed exclusively by verified iSol admins."
+    },
+    "/videos/{videoId}": {
+      "schema": { "$ref": "#/entities/SolarVideo" },
+      "description": "Educational solar videos showcased publicly and managed exclusively by verified iSol admins."
+    },
+    "/notices/{noticeId}": {
+      "schema": { "$ref": "#/entities/Notice" },
+      "description": "Important notices, financing updates, and promotions managed exclusively by verified iSol admins."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Trusted admin allowlist managed exclusively by the bootstrapped owner admin."
+    }
+  }
+}

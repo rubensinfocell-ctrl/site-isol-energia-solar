@@ -1,0 +1,8 @@
+{
+  "name": "iSol Energia Solar",
+  "description": "Soluções completas em energia solar fotovoltaica em Iguatu e região Centro-Sul do Ceará. Simule sua economia, explore instalações reais e peça seu orçamento direto pelo WhatsApp.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

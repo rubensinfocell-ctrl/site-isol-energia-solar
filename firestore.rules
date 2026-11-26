@@ -1,0 +1,241 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 1. Global Safety Net — Default Deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 2. Global Hardened Primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isBootstrapAdmin() {
+      return isVerifiedUser() && request.auth.token.email == 'rubens.infocell@gmail.com';
+    }
+
+    function isAdmin() {
+      return isBootstrapAdmin() || (
+        isVerifiedUser() && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    // 3. Entity Validation Blueprints (Anti-Update-Gap)
+    function isValidInstallation(data) {
+      return data.keys().hasAll([
+          'title', 'clientName', 'location', 'category',
+          'powerKwp', 'monthlyKwh', 'monthlySavingsBrl', 'panelsCount',
+          'roofType', 'completedDate', 'description', 'imageUrl',
+          'isPublished', 'createdBy', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'title', 'clientName', 'location', 'category',
+          'powerKwp', 'monthlyKwh', 'monthlySavingsBrl', 'panelsCount',
+          'roofType', 'completedDate', 'description', 'testimonial',
+          'imageUrl', 'isPublished', 'createdBy', 'createdAt', 'updatedAt'
+        ])
+        && data.title is string && data.title.size() >= 3 && data.title.size() <= 140
+        && data.clientName is string && data.clientName.size() >= 2 && data.clientName.size() <= 100
+        && data.location is string && data.location.size() >= 2 && data.location.size() <= 100
+        && data.category is string && data.category in ['Residencial', 'Comercial', 'Industrial', 'Rural']
+        && data.powerKwp is number && data.powerKwp > 0 && data.powerKwp <= 50000
+        && data.monthlyKwh is number && data.monthlyKwh > 0 && data.monthlyKwh <= 10000000
+        && data.monthlySavingsBrl is number && data.monthlySavingsBrl >= 0 && data.monthlySavingsBrl <= 10000000
+        && data.panelsCount is number && data.panelsCount >= 1 && data.panelsCount <= 100000
+        && data.roofType is string && data.roofType.size() >= 2 && data.roofType.size() <= 80
+        && data.completedDate is string && data.completedDate.size() >= 2 && data.completedDate.size() <= 40
+        && data.description is string && data.description.size() >= 5 && data.description.size() <= 1200
+        && (!('testimonial' in data) || (data.testimonial is string && data.testimonial.size() <= 600))
+        && data.imageUrl is string && data.imageUrl.size() >= 1 && data.imageUrl.size() <= 300000
+        && data.isPublished is bool
+        && isValidId(data.createdBy)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSolarVideo(data) {
+      return data.keys().hasAll([
+          'title', 'subtitle', 'category', 'durationLabel',
+          'publishedDate', 'type', 'description',
+          'isPublished', 'createdBy', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'title', 'subtitle', 'category', 'durationLabel',
+          'publishedDate', 'type', 'scenarioMode', 'videoUrl',
+          'description', 'isPublished', 'createdBy', 'createdAt', 'updatedAt'
+        ])
+        && data.title is string && data.title.size() >= 3 && data.title.size() <= 140
+        && data.subtitle is string && data.subtitle.size() >= 1 && data.subtitle.size() <= 140
+        && data.category is string && data.category in ['Residencial', 'Comercial', 'Educativo']
+        && data.durationLabel is string && data.durationLabel.size() >= 1 && data.durationLabel.size() <= 40
+        && data.publishedDate is string && data.publishedDate.size() >= 1 && data.publishedDate.size() <= 40
+        && data.type is string && data.type in ['interactive', 'youtube']
+        && (!('scenarioMode' in data) || (data.scenarioMode is string && data.scenarioMode in ['residencial', 'comercial', 'fatura']))
+        && (!('videoUrl' in data) || (data.videoUrl is string && data.videoUrl.size() <= 300))
+        && data.description is string && data.description.size() >= 5 && data.description.size() <= 1000
+        && data.isPublished is bool
+        && isValidId(data.createdBy)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidNotice(data) {
+      return data.keys().hasAll([
+          'title', 'content', 'category', 'active',
+          'createdBy', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'title', 'content', 'category', 'active',
+          'ctaLabel', 'ctaWhatsAppText',
+          'createdBy', 'createdAt', 'updatedAt'
+        ])
+        && data.title is string && data.title.size() >= 3 && data.title.size() <= 140
+        && data.content is string && data.content.size() >= 5 && data.content.size() <= 1200
+        && data.category is string && data.category in ['Aviso', 'Promoção', 'Financiamento', 'Enel Ceará']
+        && data.active is bool
+        && (!('ctaLabel' in data) || (data.ctaLabel is string && data.ctaLabel.size() <= 60))
+        && (!('ctaWhatsAppText' in data) || (data.ctaWhatsAppText is string && data.ctaWhatsAppText.size() <= 300))
+        && isValidId(data.createdBy)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAdminUser(data) {
+      return data.keys().hasAll(['role', 'displayName', 'grantedBy', 'createdAt'])
+        && data.keys().hasOnly(['role', 'displayName', 'grantedBy', 'createdAt'])
+        && data.role == 'admin'
+        && data.displayName is string && data.displayName.size() >= 2 && data.displayName.size() <= 100
+        && isValidId(data.grantedBy)
+        && data.createdAt is timestamp;
+    }
+
+    // 4. Collection Rules
+
+    match /installations/{installationId} {
+      allow get: if isValidId(installationId) && (existing().isPublished == true || isAdmin());
+      allow list: if resource.data.isPublished == true || isBootstrapAdmin();
+
+      allow create: if isSignedIn()
+        && isValidId(installationId)
+        && isValidInstallation(incoming())
+        && incoming().createdBy == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && isAdmin();
+
+      allow update: if isSignedIn()
+        && isValidId(installationId)
+        && isValidInstallation(incoming())
+        && incoming().createdBy == existing().createdBy
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly([
+            'title', 'clientName', 'location', 'category',
+            'powerKwp', 'monthlyKwh', 'monthlySavingsBrl', 'panelsCount',
+            'roofType', 'completedDate', 'description', 'testimonial',
+            'imageUrl', 'isPublished', 'updatedAt'
+          ])
+        );
+
+      allow delete: if isSignedIn() && isValidId(installationId) && isAdmin();
+    }
+
+    match /videos/{videoId} {
+      allow get: if isValidId(videoId) && (existing().isPublished == true || isAdmin());
+      allow list: if resource.data.isPublished == true || isBootstrapAdmin();
+
+      allow create: if isSignedIn()
+        && isValidId(videoId)
+        && isValidSolarVideo(incoming())
+        && incoming().createdBy == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && isAdmin();
+
+      allow update: if isSignedIn()
+        && isValidId(videoId)
+        && isValidSolarVideo(incoming())
+        && incoming().createdBy == existing().createdBy
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly([
+            'title', 'subtitle', 'category', 'durationLabel',
+            'publishedDate', 'type', 'scenarioMode', 'videoUrl',
+            'description', 'isPublished', 'updatedAt'
+          ])
+        );
+
+      allow delete: if isSignedIn() && isValidId(videoId) && isAdmin();
+    }
+
+    match /notices/{noticeId} {
+      allow get: if isValidId(noticeId) && (existing().active == true || isAdmin());
+      allow list: if resource.data.active == true || isBootstrapAdmin();
+
+      allow create: if isSignedIn()
+        && isValidId(noticeId)
+        && isValidNotice(incoming())
+        && incoming().createdBy == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && isAdmin();
+
+      allow update: if isSignedIn()
+        && isValidId(noticeId)
+        && isValidNotice(incoming())
+        && incoming().createdBy == existing().createdBy
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly([
+            'title', 'content', 'category', 'active',
+            'ctaLabel', 'ctaWhatsAppText', 'updatedAt'
+          ])
+        );
+
+      allow delete: if isSignedIn() && isValidId(noticeId) && isAdmin();
+    }
+
+    match /admins/{adminUid} {
+      allow get: if isSignedIn() && isValidId(adminUid) && (request.auth.uid == adminUid || isBootstrapAdmin());
+      allow list: if isBootstrapAdmin();
+
+      allow create: if isSignedIn()
+        && isValidId(adminUid)
+        && isValidAdminUser(incoming())
+        && incoming().grantedBy == request.auth.uid
+        && incoming().createdAt == request.time
+        && isBootstrapAdmin();
+
+      allow update: if isSignedIn()
+        && isValidId(adminUid)
+        && isValidAdminUser(incoming())
+        && incoming().grantedBy == existing().grantedBy
+        && incoming().createdAt == existing().createdAt
+        && isBootstrapAdmin()
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName']);
+
+      allow delete: if isSignedIn() && isValidId(adminUid) && isBootstrapAdmin();
+    }
+  }
+}
