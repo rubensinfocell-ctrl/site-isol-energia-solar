@@ -2,12 +2,17 @@ import { useState } from 'react';
 import { Menu, X } from 'lucide-react';
 import { ISOL_CONTACT } from '../data/isolData';
 
-const NAV_LINKS = [
+const NAV_LINKS: Array<{ label: string; href: string; external?: boolean }> = [
   { label: 'Como Funciona', href: '#como-funciona' },
   { label: 'Instalações', href: '#instalacoes' },
   { label: 'Orçamento', href: '#orcamento' },
   { label: 'Dúvidas', href: '#duvidas' },
   { label: 'Loja', href: '#loja' },
+  {
+    label: 'Rádio iSol ao vivo',
+    href: 'https://gazeta-sonora.ai.studio',
+    external: true,
+  },
 ];
 
 export function Header() {
@@ -30,15 +35,17 @@ export function Header() {
           />
         </a>
 
-        {/* Zone 2: 5 concise single-line navigation links */}
+        {/* Zone 2: Clean single-line navigation links */}
         <nav
           aria-label="Navegação principal"
-          className="hidden md:flex items-center gap-7 text-sm font-medium text-slate-600"
+          className="hidden md:flex items-center gap-5 lg:gap-7 text-sm font-medium text-slate-600"
         >
           {NAV_LINKS.map((link) => (
             <a
               key={link.href}
               href={link.href}
+              target={link.external ? '_blank' : undefined}
+              rel={link.external ? 'noopener noreferrer' : undefined}
               className="whitespace-nowrap shrink-0 py-1 hover:text-[#0B228F] border-b-2 border-transparent hover:border-[#F5911E] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0B228F]"
             >
               {link.label}
@@ -74,6 +81,8 @@ export function Header() {
             <a
               key={link.href}
               href={link.href}
+              target={link.external ? '_blank' : undefined}
+              rel={link.external ? 'noopener noreferrer' : undefined}
               onClick={() => setMobileOpen(false)}
               className="block px-3 py-3 text-base font-medium text-slate-700 hover:text-[#0B228F] hover:bg-slate-50 rounded-lg transition-colors"
             >
