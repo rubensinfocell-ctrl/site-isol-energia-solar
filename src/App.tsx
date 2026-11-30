@@ -6,6 +6,7 @@
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { FirebaseProvider } from './context/FirebaseContext';
 import { Header } from './components/Header';
+import { RiverRaidBanner } from './components/RiverRaidBanner';
 import { HeroSection } from './components/HeroSection';
 import { ImportantNoticesSection } from './components/ImportantNoticesSection';
 import { AboutSection } from './components/AboutSection';
@@ -23,6 +24,7 @@ export default function App() {
       <FirebaseProvider>
         <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900">
           <Header />
+          <RiverRaidBanner />
           <main className="flex-1">
             <HeroSection />
             <ImportantNoticesSection />
