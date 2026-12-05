@@ -209,6 +209,18 @@ export const INITIAL_INSTALLATIONS: InstallationPost[] = [
 
 export const INITIAL_VIDEOS: SolarVideoPost[] = [
   {
+    id: 'vid-isol-cc-ca-enel',
+    title: 'Como o Sol Ilumina Sua Casa e Gera Créditos na Enel',
+    subtitle: 'Vídeo explicativo oficial iSol Energia Solar',
+    category: 'Residencial',
+    durationLabel: 'Vídeo · 0:28',
+    publishedDate: 'Dezembro 2026',
+    type: 'video',
+    videoUrl: '/assets/aistudio/video_web_62c20227.mp4',
+    description:
+      'Veja em 28 segundos como os painéis geram Corrente Contínua (CC), o inversor transforma em Corrente Alternada (CA) para sua casa e o excesso vira créditos (código 103) no medidor Enel para usar à noite (código 03).',
+  },
+  {
     id: 'vid-1',
     title: 'Ciclo Completo em uma Residência (Dia e Noite)',
     subtitle: 'Simulação interativa passo a passo',

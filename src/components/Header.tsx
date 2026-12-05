@@ -2,7 +2,12 @@ import { useState } from 'react';
 import { Menu, X } from 'lucide-react';
 import { ISOL_CONTACT } from '../data/isolData';
 
-const NAV_LINKS: Array<{ label: string; href: string; external?: boolean }> = [
+const NAV_LINKS: Array<{
+  label: string;
+  href: string;
+  external?: boolean;
+  isLiveRadio?: boolean;
+}> = [
   { label: 'Como Funciona', href: '#como-funciona' },
   { label: 'Instalações', href: '#instalacoes' },
   { label: 'Orçamento', href: '#orcamento' },
@@ -12,6 +17,7 @@ const NAV_LINKS: Array<{ label: string; href: string; external?: boolean }> = [
     label: 'Rádio iSol ao vivo',
     href: 'https://gazeta-sonora.ai.studio',
     external: true,
+    isLiveRadio: true,
   },
 ];
 
@@ -46,7 +52,11 @@ export function Header() {
               href={link.href}
               target={link.external ? '_blank' : undefined}
               rel={link.external ? 'noopener noreferrer' : undefined}
-              className="whitespace-nowrap shrink-0 py-1 hover:text-[#0B228F] border-b-2 border-transparent hover:border-[#F5911E] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0B228F]"
+              className={
+                link.isLiveRadio
+                  ? 'whitespace-nowrap shrink-0 px-3.5 py-1.5 rounded-lg text-white font-semibold animate-radio-green hover:bg-green-700 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-600'
+                  : 'whitespace-nowrap shrink-0 py-1 hover:text-[#0B228F] border-b-2 border-transparent hover:border-[#F5911E] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0B228F]'
+              }
             >
               {link.label}
             </a>
@@ -84,7 +94,11 @@ export function Header() {
               target={link.external ? '_blank' : undefined}
               rel={link.external ? 'noopener noreferrer' : undefined}
               onClick={() => setMobileOpen(false)}
-              className="block px-3 py-3 text-base font-medium text-slate-700 hover:text-[#0B228F] hover:bg-slate-50 rounded-lg transition-colors"
+              className={
+                link.isLiveRadio
+                  ? 'block px-3.5 py-3 text-base font-semibold text-white text-center rounded-lg animate-radio-green hover:bg-green-700 transition-colors mt-2'
+                  : 'block px-3 py-3 text-base font-medium text-slate-700 hover:text-[#0B228F] hover:bg-slate-50 rounded-lg transition-colors'
+              }
             >
               {link.label}
             </a>

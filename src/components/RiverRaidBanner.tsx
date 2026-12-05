@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { ExternalLink, Gamepad2, X } from 'lucide-react';
 
 interface ArcadeGame {
-  id: 'river-raid' | 'pac-man';
+  id: 'river-raid' | 'pinball' | 'pac-man';
   buttonLabel: string;
   modalTitle: string;
   url: string;
@@ -14,6 +14,12 @@ const ARCADE_GAMES: ArcadeGame[] = [
     buttonLabel: 'River Raid',
     modalTitle: 'River Raid — Versão Energia Solar',
     url: 'https://river-raid-1.ai.studio',
+  },
+  {
+    id: 'pinball',
+    buttonLabel: 'Pinball',
+    modalTitle: 'iSol Pinball — Clássico Energia Solar',
+    url: 'https://isol-pinball.ai.studio',
   },
   {
     id: 'pac-man',
@@ -49,7 +55,7 @@ export function RiverRaidBanner() {
     <>
       <div
         role="region"
-        aria-label="Destaque interativo River Raid e Pac-Man"
+        aria-label="Destaque interativo River Raid, Pinball e Pac-Man"
         className="bg-[#F5911E] text-[#07144D] border-b border-[#D97706]/30"
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex flex-wrap items-center justify-center sm:justify-between gap-x-6 gap-y-2">
@@ -61,12 +67,12 @@ export function RiverRaidBanner() {
             <p className="text-xs sm:text-sm font-medium text-[#07144D] leading-snug">
               Recordar é viver — Jogue os clássicos{' '}
               <span className="font-bold text-[#07144D]">
-                River Raid (Energia Solar) e Pac-Man
+                River Raid (Energia Solar), Pinball e Pac-Man
               </span>
             </p>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex flex-wrap items-center justify-center gap-2 shrink-0">
             {ARCADE_GAMES.map((game) => (
               <button
                 key={game.id}

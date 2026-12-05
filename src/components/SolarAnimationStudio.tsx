@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, FormEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, FormEvent } from 'react';
 import {
   Play,
   Pause,
@@ -172,6 +172,7 @@ export function SolarAnimationStudio() {
 
   const [activeVideoId, setActiveVideoId] = useState<string>('vid-1');
   const [showPublishModal, setShowPublishModal] = useState(false);
+  const videoStageRef = useRef<HTMLDivElement | null>(null);
 
   // Publish video form states
   const [vidTitle, setVidTitle] = useState('');
@@ -297,7 +298,13 @@ export function SolarAnimationStudio() {
       if (video.weather) setWeather(video.weather);
       if (typeof video.startHour === 'number') setHour(video.startHour);
       setIsPlaying(video.weather !== 'night');
+    } else {
+      setIsPlaying(false);
     }
+    videoStageRef.current?.scrollIntoView({
+      behavior: 'smooth',
+      block: 'center',
+    });
   }
 
   function handleWeatherChange(next: WeatherMode) {
@@ -396,6 +403,13 @@ export function SolarAnimationStudio() {
       ? activeVideo.videoUrl
       : null;
 
+  const localVideoSrc =
+    activeVideo?.type === 'video' && activeVideo.videoUrl
+      ? activeVideo.videoUrl
+      : null;
+
+  const isExternalOrLocalVideo = Boolean(youtubeEmbedSrc || localVideoSrc);
+
   // Color of interior power lines going directly to appliances:
   // Cyan-blue when fed directly by solar, warm amber when fed by Enel credits at night
   const interiorPowerColor =
@@ -493,7 +507,8 @@ export function SolarAnimationStudio() {
         </div>
 
         {/* Main Interactive Video Stage */}
-        {mode === 'fatura' && !youtubeEmbedSrc ? (
+        <div ref={videoStageRef} className="scroll-mt-24">
+        {mode === 'fatura' && !isExternalOrLocalVideo ? (
           <EnelBillVideoPlayer />
         ) : (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
@@ -507,6 +522,44 @@ export function SolarAnimationStudio() {
                   allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                   allowFullScreen
                 />
+              </div>
+            ) : localVideoSrc ? (
+              <div className="flex flex-col h-full justify-between bg-slate-950">
+                <div className="relative w-full flex-1 min-h-[380px] sm:min-h-[460px] flex items-center justify-center bg-gradient-to-b from-[#07144D] via-slate-950 to-slate-950 p-3 sm:p-5">
+                  <video
+                    key={localVideoSrc}
+                    src={localVideoSrc}
+                    controls
+                    autoPlay
+                    playsInline
+                    preload="metadata"
+                    className="w-full max-h-[500px] rounded-xl bg-black object-contain shadow-2xl"
+                  >
+                    Seu navegador não suporta a reprodução deste vídeo.
+                  </video>
+                </div>
+                <div className="px-4 sm:px-5 py-3.5 bg-slate-900 border-t border-white/10 flex flex-wrap items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="text-xs font-medium text-amber-300">
+                      {activeVideo.subtitle} · {activeVideo.durationLabel}
+                    </p>
+                    <p className="text-sm font-semibold text-white truncate">
+                      {activeVideo.title}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMode('residencial');
+                      setActiveVideoId('vid-1');
+                      setIsPlaying(true);
+                    }}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-200 bg-white/10 hover:bg-white/15 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  >
+                    <RotateCcw className="w-3.5 h-3.5" />
+                    Voltar para simulação interativa
+                  </button>
+                </div>
               </div>
             ) : (
               <>
@@ -1630,6 +1683,7 @@ export function SolarAnimationStudio() {
           </div>
         </div>
         )}
+        </div>
 
         {/* Residential Practical Reference Guide — Casa Padrão Caixa */}
         {mode === 'residencial' && (
@@ -1706,7 +1760,7 @@ export function SolarAnimationStudio() {
             </span>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
             {videos.map((video) => {
               const isSelected = activeVideo?.id === video.id;
               return (
