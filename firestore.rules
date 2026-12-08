@@ -127,6 +127,27 @@ service cloud.firestore {
         && data.createdAt is timestamp;
     }
 
+    function isValidSiteVisit(data) {
+      return data.keys().hasAll([
+          'dateKey', 'monthKey', 'city', 'region', 'country',
+          'regionLabel', 'device', 'referrer', 'path', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'dateKey', 'monthKey', 'city', 'region', 'country',
+          'regionLabel', 'device', 'referrer', 'path', 'createdAt'
+        ])
+        && data.dateKey is string && data.dateKey.size() == 10 && data.dateKey.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && data.monthKey is string && data.monthKey.size() == 7 && data.monthKey.matches('^[0-9]{4}-[0-9]{2}$')
+        && data.city is string && data.city.size() >= 1 && data.city.size() <= 80
+        && data.region is string && data.region.size() >= 1 && data.region.size() <= 80
+        && data.country is string && data.country.size() >= 2 && data.country.size() <= 60
+        && data.regionLabel is string && data.regionLabel.size() >= 2 && data.regionLabel.size() <= 120
+        && data.device is string && data.device in ['mobile', 'desktop', 'tablet']
+        && data.referrer is string && data.referrer in ['Direto', 'Google', 'Instagram', 'Facebook', 'WhatsApp', 'Outro']
+        && data.path is string && data.path.size() >= 1 && data.path.size() <= 120
+        && data.createdAt is timestamp;
+    }
+
     // 4. Collection Rules
 
     match /installations/{installationId} {
@@ -236,6 +257,18 @@ service cloud.firestore {
         && incoming().diff(existing()).affectedKeys().hasOnly(['displayName']);
 
       allow delete: if isSignedIn() && isValidId(adminUid) && isBootstrapAdmin();
+    }
+
+    match /siteVisits/{visitId} {
+      allow get: if isValidId(visitId) && isAdmin();
+      allow list: if isBootstrapAdmin();
+
+      allow create: if isValidId(visitId)
+        && isValidSiteVisit(incoming())
+        && incoming().createdAt == request.time;
+
+      allow update: if false;
+      allow delete: if isSignedIn() && isValidId(visitId) && isAdmin();
     }
   }
 }

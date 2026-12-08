@@ -1,4 +1,4 @@
-import { ChangeEvent, FormEvent, useState } from 'react';
+import { ChangeEvent, FormEvent, useEffect, useState } from 'react';
 import {
   X,
   Lock,
@@ -12,6 +12,7 @@ import {
   Upload,
   Check,
   SlidersHorizontal,
+  BarChart3,
 } from 'lucide-react';
 import { NoticeCategory, useFirebase } from '../context/FirebaseContext';
 import {
@@ -19,8 +20,9 @@ import {
   PRESET_INSTALL_IMAGES,
 } from '../data/isolData';
 import { BOOTSTRAP_ADMIN_EMAIL, compressImageToDataUrl } from '../firebase';
+import { AdminAnalyticsTab } from './AdminAnalyticsTab';
 
-type AdminTab = 'avisos' | 'instalacoes' | 'videos';
+type AdminTab = 'acessos' | 'avisos' | 'instalacoes' | 'videos';
 
 function extractYouTubeEmbed(url: string): string | null {
   try {
@@ -56,6 +58,10 @@ export function AdminDrawer() {
     notices,
     cloudInstallations,
     cloudVideos,
+    siteVisits,
+    visitsLoading,
+    visitsError,
+    refreshSiteVisits,
     createNotice,
     toggleNoticeActive,
     deleteNotice,
@@ -66,10 +72,16 @@ export function AdminDrawer() {
     deleteVideo,
   } = useFirebase();
 
-  const [activeTab, setActiveTab] = useState<AdminTab>('avisos');
+  const [activeTab, setActiveTab] = useState<AdminTab>('acessos');
   const [busy, setBusy] = useState(false);
   const [feedback, setFeedback] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
+
+  useEffect(() => {
+    if (adminDrawerOpen && isAdmin && activeTab === 'acessos') {
+      void refreshSiteVisits();
+    }
+  }, [adminDrawerOpen, isAdmin, activeTab, refreshSiteVisits]);
 
   // Notice Form
   const [noticeTitle, setNoticeTitle] = useState('');
@@ -270,7 +282,7 @@ export function AdminDrawer() {
           aria-labelledby="admin-drawer-title"
           className="fixed inset-0 z-50 flex justify-end bg-slate-950/70 backdrop-blur-xs"
         >
-          <div className="w-full max-w-xl bg-white text-slate-900 h-full flex flex-col shadow-2xl">
+          <div className="w-full max-w-2xl bg-white text-slate-900 h-full flex flex-col shadow-2xl">
             {/* Drawer Header */}
             <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between gap-4">
               <div>
@@ -345,12 +357,13 @@ export function AdminDrawer() {
                   {/* Tab Switcher */}
                   <div
                     role="tablist"
-                    className="grid grid-cols-3 gap-1.5 p-1 bg-slate-100 rounded-xl"
+                    className="grid grid-cols-4 gap-1 p-1 bg-slate-100 rounded-xl"
                   >
                     {(
                       [
+                        { id: 'acessos', label: 'Acessos', icon: BarChart3 },
                         { id: 'avisos', label: 'Avisos', icon: Megaphone },
-                        { id: 'instalacoes', label: 'Instalações', icon: Sun },
+                        { id: 'instalacoes', label: 'Obras', icon: Sun },
                         { id: 'videos', label: 'Vídeos', icon: Film },
                       ] as const
                     ).map(({ id, label, icon: Icon }) => (
@@ -363,13 +376,13 @@ export function AdminDrawer() {
                           setActiveTab(id);
                           setErrorMsg('');
                         }}
-                        className={`inline-flex items-center justify-center gap-1.5 py-2.5 px-2 text-xs sm:text-sm font-semibold rounded-lg transition-colors whitespace-nowrap ${
+                        className={`inline-flex items-center justify-center gap-1.5 py-2.5 px-2 text-xs sm:text-sm font-semibold rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
                           activeTab === id
                             ? 'bg-white text-[#0B228F] shadow-xs'
                             : 'text-slate-600 hover:text-slate-900'
                         }`}
                       >
-                        <Icon className="w-4 h-4" />
+                        <Icon className="w-4 h-4 shrink-0" />
                         {label}
                       </button>
                     ))}
@@ -392,6 +405,18 @@ export function AdminDrawer() {
                     >
                       {errorMsg}
                     </p>
+                  )}
+
+                  {/* TAB 0: SITE MONITORING / ANALYTICS */}
+                  {activeTab === 'acessos' && (
+                    <AdminAnalyticsTab
+                      visits={siteVisits}
+                      loading={visitsLoading}
+                      error={visitsError}
+                      onRefresh={() => {
+                        void refreshSiteVisits();
+                      }}
+                    />
                   )}
 
                   {/* TAB 1: IMPORTANT NOTICES */}

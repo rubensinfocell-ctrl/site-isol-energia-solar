@@ -1,6 +1,7 @@
 import {
   createContext,
   ReactNode,
+  useCallback,
   useContext,
   useEffect,
   useMemo,
@@ -17,7 +18,10 @@ import {
   deleteDoc,
   doc,
   getDoc,
+  getDocs,
+  limit,
   onSnapshot,
+  orderBy,
   query,
   serverTimestamp,
   setDoc,
@@ -39,6 +43,16 @@ import {
   InstallationPost,
   SolarVideoPost,
 } from '../data/isolData';
+import {
+  detectDeviceCategory,
+  detectReferrerSource,
+  detectVisitorRegion,
+  getFortalezaDateKeys,
+  isLikelyAutomatedBot,
+  SiteVisitRecord,
+  VisitDevice,
+  VisitReferrer,
+} from '../utils/siteAnalytics';
 
 export type NoticeCategory = 'Aviso' | 'Promoção' | 'Financiamento' | 'Enel Ceará';
 
@@ -113,6 +127,10 @@ interface FirebaseContextValue {
   cloudInstallations: CloudInstallation[];
   cloudVideos: CloudVideo[];
   notices: NoticePost[];
+  siteVisits: SiteVisitRecord[];
+  visitsLoading: boolean;
+  visitsError: string;
+  refreshSiteVisits: () => Promise<void>;
   createInstallation: (input: CreateInstallationInput) => Promise<void>;
   toggleInstallationPublished: (id: string, isPublished: boolean) => Promise<void>;
   deleteInstallation: (id: string) => Promise<void>;
@@ -144,6 +162,9 @@ export function FirebaseProvider({ children }: { children: ReactNode }) {
   const [cloudInstallations, setCloudInstallations] = useState<CloudInstallation[]>([]);
   const [cloudVideos, setCloudVideos] = useState<CloudVideo[]>([]);
   const [notices, setNotices] = useState<NoticePost[]>([]);
+  const [siteVisits, setSiteVisits] = useState<SiteVisitRecord[]>([]);
+  const [visitsLoading, setVisitsLoading] = useState(false);
+  const [visitsError, setVisitsError] = useState('');
 
   const isBootstrapAdmin = Boolean(
     user &&
@@ -174,6 +195,81 @@ export function FirebaseProvider({ children }: { children: ReactNode }) {
     });
     return () => unsubscribe();
   }, []);
+
+  // Log 1 privacy-safe visit per browser session (no PII)
+  useEffect(() => {
+    const SESSION_KEY = 'isol_visit_logged_v1';
+    if (typeof window === 'undefined' || isLikelyAutomatedBot()) return;
+    try {
+      if (sessionStorage.getItem(SESSION_KEY) === '1') return;
+      sessionStorage.setItem(SESSION_KEY, '1');
+    } catch {
+      // sessionStorage may be disabled in strict privacy modes
+    }
+
+    let cancelled = false;
+    async function logSessionVisit() {
+      try {
+        const geo = await detectVisitorRegion();
+        if (cancelled) return;
+        const { dateKey, monthKey } = getFortalezaDateKeys(new Date());
+        const id = generateSafeDocId('visit');
+        const safePath = (window.location.pathname || '/').slice(0, 120) || '/';
+        await setDoc(doc(db, 'siteVisits', id), {
+          dateKey,
+          monthKey,
+          city: geo.city.slice(0, 80) || 'Brasil',
+          region: geo.region.slice(0, 80) || 'Brasil',
+          country: geo.country.slice(0, 60) || 'BR',
+          regionLabel: geo.regionLabel.slice(0, 120) || 'Brasil',
+          device: detectDeviceCategory(),
+          referrer: detectReferrerSource(),
+          path: safePath,
+          createdAt: serverTimestamp(),
+        });
+      } catch (err) {
+        console.warn('Visit tracking skipped:', err);
+      }
+    }
+
+    logSessionVisit();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const refreshSiteVisits = useCallback(async () => {
+    if (!auth.currentUser || !isBootstrapAdmin) return;
+    setVisitsLoading(true);
+    setVisitsError('');
+    try {
+      const snap = await getDocs(
+        query(collection(db, 'siteVisits'), orderBy('createdAt', 'desc'), limit(2000))
+      );
+      const rows: SiteVisitRecord[] = snap.docs.map((d) => {
+        const data = d.data();
+        return {
+          id: d.id,
+          dateKey: String(data.dateKey ?? ''),
+          monthKey: String(data.monthKey ?? ''),
+          city: String(data.city ?? ''),
+          region: String(data.region ?? ''),
+          country: String(data.country ?? 'BR'),
+          regionLabel: String(data.regionLabel ?? 'Região não identificada'),
+          device: (data.device as VisitDevice) ?? 'desktop',
+          referrer: (data.referrer as VisitReferrer) ?? 'Direto',
+          path: String(data.path ?? '/'),
+          createdAtMs: tsToMillis(data.createdAt),
+        };
+      });
+      setSiteVisits(rows);
+    } catch (error) {
+      setVisitsError('Não foi possível carregar os dados de acessos no momento.');
+      handleFirestoreError(error, OperationType.LIST, 'siteVisits');
+    } finally {
+      setVisitsLoading(false);
+    }
+  }, [isBootstrapAdmin]);
 
   // Real-time listeners for installations, videos, and notices
   useEffect(() => {
@@ -493,6 +589,10 @@ export function FirebaseProvider({ children }: { children: ReactNode }) {
       cloudInstallations,
       cloudVideos,
       notices,
+      siteVisits,
+      visitsLoading,
+      visitsError,
+      refreshSiteVisits,
       createInstallation,
       toggleInstallationPublished,
       deleteInstallation,
@@ -512,6 +612,10 @@ export function FirebaseProvider({ children }: { children: ReactNode }) {
       cloudInstallations,
       cloudVideos,
       notices,
+      siteVisits,
+      visitsLoading,
+      visitsError,
+      refreshSiteVisits,
     ]
   );
 
